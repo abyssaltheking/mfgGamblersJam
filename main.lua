@@ -12,9 +12,12 @@ local previousMousePosition = {
 local windowToDrag = nil
 local windowToDragIndex = 1
 
+-- local backgroundImage = love.graphics.newImage("assets/art/desktop/background.png")
 
 function love.load()
     math.randomseed(os.time())
+
+    startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
 
     ads = {}
     
@@ -26,14 +29,14 @@ function love.load()
 end
 
 function love.draw()
+    -- love.graphics.draw(backgroundImage, 0, 0)
+
     for index, window in ipairs(windows) do
         windowManager.DrawWindow(window)
     end
 
-    love.graphics.setColor(0.1, 0.1, 0.1, 1)
-    love.graphics.rectangle("fill", 0, love.graphics.getHeight() - 40, love.graphics.getWidth(), 40)
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.print("thisll be like a start menu with buttons and shortcuts and stuff\nfor now just imagine there being actual stuff here k thanks", 10, love.graphics.getHeight() - 40)
+    love.graphics.draw(startBar, 0, love.graphics.getHeight() - 40)
 end
 
 function love.update(dt)
@@ -92,7 +95,6 @@ function love.keypressed(key, scancode, isrepeat)
     if key == "a" and canCreateWindow then
         local randomAd = ads[math.random(1, #ads)]
         local adWindow = windowManager.CreateNewAd(math.random(0, 800), math.random(0, 600), randomAd)
-        print(randomAd, adWindow.x, adWindow.y)
         table.insert(windows, adWindow)
     end
 

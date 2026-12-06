@@ -1,6 +1,15 @@
 local window = {}
 
 local titleFont = love.graphics.newFont("assets/fonts/pixeloid.sans.ttf")
+local closeButton = {
+    image = love.graphics.newImage("assets/art/desktop/close.png"),
+    quads = {
+        normal = love.graphics.newQuad(0, 0, 16, 16),
+        hovered = love.graphics.newQuad(16, 0, 16, 16),
+        pressed = love.graphics.newQuad(32, 0, 16, 16)
+    }
+}
+
 
 local windowBorderHeight = 20
 local windowMargin = 2
