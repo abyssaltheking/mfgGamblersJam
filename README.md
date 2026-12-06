@@ -1,1 +1,1 @@
-currently just setting up the project to be ready when it starts
+[untitled] is an incremental game where you infect the world with your stupidly egregious adware.
