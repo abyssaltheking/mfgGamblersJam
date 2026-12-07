@@ -12,9 +12,14 @@ local previousMousePosition = {
 local windowToDrag = nil
 local windowToDragIndex = 1
 
+local windowToClose = nil
+local windowToCloseIndex = 1
+
 -- local backgroundImage = love.graphics.newImage("assets/art/desktop/background.png")
 
 function love.load()
+    love.graphics.setBackgroundColor(0.13, 0.16, 0.24, 1)
+
     math.randomseed(os.time())
 
     startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
@@ -46,11 +51,9 @@ function love.update(dt)
     }
 
     if windowToDrag and windowToDrag ~= windows[#windows] then
-        print(tostring(windowToDragIndex))
         table.remove(windows, tonumber(windowToDragIndex))
         table.insert(windows, windowToDrag)
         windowToDragIndex = windows[#windows]
-        
     end
 
     if windowToDrag then
@@ -71,11 +74,33 @@ function love.update(dt)
 
     previousMousePosition = currentMousePosition
 
-    if windowToDrag ~= nil then return end
+    if windowToClose ~= nil then goto dragCheck end
 
     for index = 1, #windows do
         local window = windows[#windows + 1 - index]
-        if not window.draggable or not windowManager.IsClickedOn(window) then goto continue
+        if not windowManager.IsHoveredOver(window) then goto continue end
+
+        if windowManager.IsCloseButtonHoveredOver(window) then
+            windowManager.SetCloseButtonState(window, "hovered")
+
+            if love.mouse.isDown({1}) then
+                windowManager.SetCloseButtonState(window, "pressed")
+                windowToClose = window
+                windowToCloseIndex = #windows + 1 - index
+                break
+            end
+        else windowManager.SetCloseButtonState(window, "normal") end
+
+        ::continue::
+    end
+
+    ::dragCheck::
+
+    if windowToDrag then return end
+
+    for index = 1, #windows do
+        local window = windows[#windows + 1 - index]
+        if not window.draggable or not windowManager.IsClickedOn(window) or windowManager.IsCloseButtonHoveredOver(window) then goto continue
         else
             windowToDrag = window
             windowToDragIndex = #windows + 1 - index
@@ -100,5 +125,12 @@ function love.keypressed(key, scancode, isrepeat)
 
     if key == "x" then
         windows = {}
+    end
+end
+
+function love.mousereleased(x, y, button)
+    if windowToClose and button == 1 then
+        table.remove(windows, windowToCloseIndex)
+        windowToClose = nil
     end
 end
