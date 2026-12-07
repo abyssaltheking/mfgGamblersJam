@@ -12,7 +12,6 @@ local closeButton = {
 
 local windowBorderHeight = 20
 local windowMargin = 2
-local windowBorderMargin = 2
 
 function window.CreateNewBlankWindow(x, y, width, height, color)
     return {
@@ -62,22 +61,15 @@ function window.CreateNewAd(x, y, adDataFileName)
 end
 
 function window.DrawWindow(window)
-    love.graphics.setColor(0, 0, 0, 1)
-    love.graphics.rectangle(
-        "fill",
-        window.x - windowBorderMargin,
-        window.y - windowBorderMargin / 2,
-        window.width + windowBorderMargin * 2,
-        window.height + windowBorderHeight + windowBorderMargin + (windowBorderMargin / 2 + 1)
-    )
-
-    love.graphics.setColor(0.85, 1, 0.9, 1)
+    love.graphics.setColor(0.91, 0.95, 0.92, 1)
     love.graphics.rectangle(
         "fill",
         window.x - windowMargin,
         window.y,
         window.width + windowMargin * 2,
-        window.height + windowBorderHeight + windowMargin
+        window.height + windowBorderHeight + windowMargin,
+        3,
+        3
     )
 
     if window.color then
