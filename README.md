@@ -10,7 +10,12 @@ Adfestation is an incremental game where you infect the world with your stupidly
 ## To do:
 - sound design (sfx & music)
 - finish desktop bar
-    - start button (pulls up a settings panel) <-
+    - ~~start button~~
+        - settings panel
+            - "**AlgaeOS Urchin v10**"
+            - audio settings
+            - "made by abyssaltheking"
+            - "inspired by One Weird Tip by Lemon Demon"
     - gameplay apps in between as icons (prolly 32*32)
     - the real time & maybe date on the right side
     - 3 notifications can appear above time

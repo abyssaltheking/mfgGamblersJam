@@ -15,16 +15,35 @@ local windowToDragIndex = 1
 local windowToClose = nil
 local windowToCloseIndex = 1
 
+local startButtonState = "normal"
+local startButton = {
+    image = love.graphics.newImage("assets/art/desktop/startButton.png"),
+    quads = {
+        normal = love.graphics.newQuad(0, 0, 100, 40, 300, 40),
+        hovered = love.graphics.newQuad(100, 0, 100, 40, 300, 40),
+        pressed = love.graphics.newQuad(200, 0, 100, 40, 300, 40)
+    },
+    x = 0,
+    y = love.graphics.getHeight() - 40
+}
+
+local startMenu = {
+    x = 3,
+    y = love.graphics.getHeight() - 443,
+    width = 300,
+    height = 400,
+    open = false
+}
+
+local startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
+local ads = {}
+
 -- local backgroundImage = love.graphics.newImage("assets/art/desktop/background.png")
 
 function love.load()
     love.graphics.setBackgroundColor(0.13, 0.16, 0.24, 1)
 
     math.randomseed(os.time())
-
-    startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
-
-    ads = {}
     
     local adFiles = love.filesystem.getDirectoryItems("data/ads")
 
@@ -42,6 +61,18 @@ function love.draw()
 
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(startBar, 0, love.graphics.getHeight() - 40)
+
+    if startButtonState == "pressed" then
+        love.graphics.draw(startButton.image, startButton.quads.pressed, 0, love.graphics.getHeight() - 40)
+    elseif startButtonState == "hovered" then
+        love.graphics.draw(startButton.image, startButton.quads.hovered, 0, love.graphics.getHeight() - 40)
+    else
+        love.graphics.draw(startButton.image, startButton.quads.normal, 0, love.graphics.getHeight() - 40)
+    end
+
+    if startMenu.open then
+        love.graphics.rectangle("fill", 3, love.graphics.getHeight() - 443, 300, 400)
+    end
 end
 
 function love.update(dt)
@@ -73,6 +104,26 @@ function love.update(dt)
     end
 
     previousMousePosition = currentMousePosition
+
+    local isMouseOverStartButton = utils.IsMouseInArea(startButton.x, startButton.y, 100, 40)
+    if isMouseOverStartButton then
+        startButtonState = "hovered"
+
+        if love.mouse.isDown({1}) then
+            startButtonState = "pressed"
+            startMenu.open = true
+        end
+    else
+        startButtonState = "normal"
+
+        local shouldStartMenuClose = love.mouse.isDown({1}) and startMenu.open and not utils.IsMouseInArea(startMenu.x, startMenu.y, startMenu.width, startMenu.height)
+
+        if shouldStartMenuClose then
+            startMenu.open = false
+        end
+    end
+
+    if startMenu.open then goto endUpdate end
 
     if windowToClose ~= nil then goto dragCheck end
 
@@ -109,6 +160,8 @@ function love.update(dt)
 
         ::continue::
     end
+
+    ::endUpdate::
 end
 
 function love.keypressed(key, scancode, isrepeat)
