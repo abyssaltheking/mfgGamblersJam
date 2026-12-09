@@ -166,18 +166,22 @@ end
 
 function love.keypressed(key, scancode, isrepeat)
     if key == "z" and canCreateWindow then
-        local randomWindow = windowManager.CreateNewBlankWindow(math.random(0, 800), math.random(0, 600), math.random(50, 500), math.random(50, 500), utils.GetRandomColor())
+        local randomWindow = windowManager.CreateNewBlankWindow(math.random(0, 600), math.random(0, 400), math.random(80, 400), math.random(80, 400), utils.GetRandomColor())
         table.insert(windows, randomWindow)
     end
 
     if key == "a" and canCreateWindow then
         local randomAd = ads[math.random(1, #ads)]
-        local adWindow = windowManager.CreateNewAd(math.random(0, 800), math.random(0, 600), randomAd)
+        local adWindow = windowManager.CreateNewAd(math.random(0, 600), math.random(0, 400), randomAd)
         table.insert(windows, adWindow)
     end
 
     if key == "x" then
         windows = {}
+    end
+
+    if key == "p" then
+        print(#windows)
     end
 end
 
