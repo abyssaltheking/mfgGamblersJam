@@ -4,6 +4,25 @@ local utils = require("src.utils")
 local windows = {}
 local canCreateWindow = true
 
+local newLineAudios = {
+    love.audio.newSource("assets/audio/newLine/newLine.wav", "static"),
+    love.audio.newSource("assets/audio/newLine/newLine2.wav", "static"),
+    love.audio.newSource("assets/audio/newLine/newLine3.wav", "static"),
+    love.audio.newSource("assets/audio/newLine/newLine3.wav", "static")
+}
+
+local newWindowAudios = {
+    love.audio.newSource("assets/audio/newWindow/newWindow.wav", "static"),
+    love.audio.newSource("assets/audio/newWindow/newWindow2.wav", "static"),
+    love.audio.newSource("assets/audio/newWindow/newWindow3.wav", "static")
+}
+
+local function randomAudio(audioTable)
+    local choice = math.random(1, #audioTable)
+    print(choice)
+    return audioTable[choice]
+end
+
 local previousMousePosition = {
     x = love.mouse.getX(),
     y = love.mouse.getY()
@@ -14,6 +33,10 @@ local windowToDragIndex = 1
 
 local windowToClose = nil
 local windowToCloseIndex = 1
+
+local windowCreationQueue = {}
+
+local adChance = 0.0001
 
 local startButtonState = "normal"
 local startButton = {
@@ -35,10 +58,28 @@ local startMenu = {
     open = false
 }
 
+local linesOfCode = 0
+local textEditor = windowManager.CreateNewTextEditor()
+local textEditorLine = 1
+local textEditorLineLength = math.random(8, 22) * 3
+
 local startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
 local ads = {}
 
 -- local backgroundImage = love.graphics.newImage("assets/art/desktop/background.png")
+
+local function findMyWindow(window)
+    local answer = false
+
+    for _, currentWindow in ipairs(windows) do
+        if currentWindow == window then
+            answer = true
+            break
+        end
+    end
+
+    return answer
+end
 
 function love.load()
     love.graphics.setBackgroundColor(0.13, 0.16, 0.24, 1)
@@ -81,6 +122,14 @@ function love.update(dt)
         y = love.mouse.getY()
     }
 
+    textEditor.linesOfCode = linesOfCode
+
+    -- the adChance equation & example is here https://www.desmos.com/calculator/mvjc8mzhqz
+    if math.random() <= adChance * (linesOfCode / (linesOfCode * adChance + 2)) then
+        table.insert(windowCreationQueue, windowManager.CreateNewAd(math.random(0, 500), math.random(0, 400), ads[math.random(1, #ads)]))
+        love.audio.play(randomAudio(newWindowAudios))
+    end
+
     if windowToDrag and windowToDrag ~= windows[#windows] then
         table.remove(windows, tonumber(windowToDragIndex))
         table.insert(windows, windowToDrag)
@@ -120,6 +169,29 @@ function love.update(dt)
 
         if shouldStartMenuClose then
             startMenu.open = false
+        end
+    end
+
+    local mouseInTextEditorArea = utils.IsMouseInArea(textEditor.x, textEditor.y, textEditor.width, textEditor.height)
+
+    if mouseInTextEditorArea then
+        local textEditorVisible = findMyWindow(textEditor)
+
+        if textEditorVisible and love.mouse.isDown({1}) then
+            textEditor.focused = true
+        elseif not textEditorVisible then
+            textEditor.focused = false
+        end
+    else
+        textEditor.focused = false
+    end
+
+    if #windowCreationQueue > 0 then
+        for index, window in ipairs(windowCreationQueue) do
+            if not canCreateWindow then break end
+
+            table.insert(windows, window)
+            table.remove(windowCreationQueue, index)
         end
     end
 
@@ -165,6 +237,24 @@ function love.update(dt)
 end
 
 function love.keypressed(key, scancode, isrepeat)
+    if textEditor.focused then
+        textEditor.text[textEditorLine] = textEditor.text[textEditorLine] .. utils.GetRandomHexValue() .. " "
+
+        if #textEditor.text[textEditorLine] >= textEditorLineLength then
+            if textEditorLine < 21 then
+                textEditorLine = textEditorLine + 1
+            else
+                table.remove(textEditor.text, 1)
+            end
+            
+            linesOfCode = linesOfCode + 1
+            love.audio.play(randomAudio(newLineAudios))
+            textEditorLineLength = math.random(8, 22) * 3
+            textEditor.text[textEditorLine] = ""
+        end
+        return
+    end
+
     if key == "z" and canCreateWindow then
         local randomWindow = windowManager.CreateNewBlankWindow(math.random(0, 600), math.random(0, 400), math.random(80, 400), math.random(80, 400), utils.GetRandomColor())
         table.insert(windows, randomWindow)
@@ -175,10 +265,15 @@ function love.keypressed(key, scancode, isrepeat)
         local adWindow = windowManager.CreateNewAd(math.random(0, 600), math.random(0, 400), randomAd)
         table.insert(windows, adWindow)
     end
+    
+    if key == "v" and not findMyWindow(textEditor) then
+        table.insert(windows, textEditor)
+    end
 
     if key == "x" then
         windows = {}
     end
+
 
     if key == "p" then
         print(#windows)

@@ -20,9 +20,9 @@ Adfestation is an incremental game where you infect the world with your stupidly
     - the real time & maybe date on the right side
     - 3 notifications can appear above time
 - gameplay
-    - text editor window
+    - text editor window <-
     - console window for distribution
-    - stats window
+    - analytics window
     - fourer for automation
 - custom ads (would like ~50)
 
