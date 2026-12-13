@@ -71,7 +71,7 @@ local adLevel = 0
 local stealthLevel = 0
 local invasionLevel = 0
 
-local focusPoints = 10
+local focusPoints = 0
 
 local linesOfCode = 0
 local lengthOfFile = math.random(15, 85)
@@ -308,45 +308,34 @@ function love.update(dt)
         end
     end
 
-    if startMenu.open then goto endUpdate end
+    if windowToClose == nil then
+        for index = 1, #windows do
+            local window = windows[#windows + 1 - index]
+            if windowManager.IsHoveredOver(window) then
+                if windowManager.IsCloseButtonHoveredOver(window) then
+                    windowManager.SetCloseButtonState(window, "hovered")
 
-    if windowToClose ~= nil then goto dragCheck end
-
-    for index = 1, #windows do
-        local window = windows[#windows + 1 - index]
-        if not windowManager.IsHoveredOver(window) then goto continue end
-
-        if windowManager.IsCloseButtonHoveredOver(window) then
-            windowManager.SetCloseButtonState(window, "hovered")
-
-            if love.mouse.isDown({1}) then
-                windowManager.SetCloseButtonState(window, "pressed")
-                windowToClose = window
-                windowToCloseIndex = #windows + 1 - index
-                break
+                    if love.mouse.isDown({1}) then
+                        windowManager.SetCloseButtonState(window, "pressed")
+                        windowToClose = window
+                        windowToCloseIndex = #windows + 1 - index
+                    break
+                end
+            else windowManager.SetCloseButtonState(window, "normal") end
             end
-        else windowManager.SetCloseButtonState(window, "normal") end
-
-        ::continue::
+        end
     end
-
-    ::dragCheck::
-
+    
     if windowToDrag then return end
 
     for index = 1, #windows do
         local window = windows[#windows + 1 - index]
-        if not window.draggable or not windowManager.IsClickedOn(window) or windowManager.IsCloseButtonHoveredOver(window) then goto continue
-        else
+        if window.draggable and windowManager.IsClickedOn(window) and not windowManager.IsCloseButtonHoveredOver(window) then
             windowToDrag = window
             windowToDragIndex = #windows + 1 - index
             break
         end
-
-        ::continue::
     end
-
-    ::endUpdate::
 end
 
 function love.keypressed(key, scancode, isrepeat)
