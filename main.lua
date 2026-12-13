@@ -4,6 +4,8 @@ local utils = require("src.utils")
 local windows = {}
 local canCreateWindow = true
 
+local defaultFont = love.graphics.newFont("assets/fonts/pixeloid.sans.ttf")
+
 local newLineAudios = {
     love.audio.newSource("assets/audio/newLine/newLine.wav", "static"),
     love.audio.newSource("assets/audio/newLine/newLine2.wav", "static"),
@@ -63,11 +65,13 @@ local startMenu = {
     open = false
 }
 
+local money = 0
+
 local adLevel = 0
 local stealthLevel = 0
 local invasionLevel = 0
 
-local focusPoints = 0
+local focusPoints = 10
 
 local linesOfCode = 0
 local lengthOfFile = math.random(15, 85)
@@ -76,9 +80,15 @@ local textEditor = windowManager.CreateNewTextEditor()
 local textEditorLine = 1
 local textEditorLineLength = math.random(8, 22) * 3
 
+local createProjectManager = false
+local projectManager = windowManager.CreateNewProjectManager()
+
+local upgradeAdLevel = false
+local upgradeStealthLevel = false
+local upgradeInvasionLevel = false
+
 local desktopIcons = {
-    windowManager.CreateNewDesktopIcon(love.graphics.newImage("assets/art/desktop/fancyPantsEditor.png"), "FPEDITOR", 10, 10),
-    windowManager.CreateNewDesktopIcon(love.graphics.newImage("assets/art/desktop/bank.png"), "BANK", 10, 110)
+    windowManager.CreateNewDesktopIcon(love.graphics.newImage("assets/art/desktop/fancyPantsEditor.png"), "FPEDITOR", 10, 10)
 }
 
 local startBar = love.graphics.newImage("assets/art/desktop/startBar.png")
@@ -113,6 +123,7 @@ end
 
 function love.draw()
     -- love.graphics.draw(backgroundImage, 0, 0)
+    love.graphics.setColor(1, 1, 1, 1)
     for _, desktopIcon in ipairs(desktopIcons) do
         windowManager.DrawDesktopIcon(desktopIcon)
     end
@@ -132,8 +143,17 @@ function love.draw()
         love.graphics.draw(startButton.image, startButton.quads.normal, 0, love.graphics.getHeight() - 40)
     end
 
+    love.graphics.setFont(defaultFont)
+    love.graphics.print("$" .. tostring(money), love.graphics.getWidth() - defaultFont:getWidth("$" .. tostring(money)) - 20, love.graphics.getHeight() - 30.4, 0, 1.2, 1.2)
+
     if startMenu.open then
-        love.graphics.rectangle("fill", 3, love.graphics.getHeight() - 443, 300, 400)
+        love.graphics.setColor(0.33, 0.36, 0.44, 1)
+        love.graphics.rectangle("fill", 3, love.graphics.getHeight() - 173, 370, 130)
+        love.graphics.setColor(0, 0, 0, 1)
+        love.graphics.print("made for mfg gambler's jam", 6, love.graphics.getHeight() - 167)
+        love.graphics.print("by abyssaltheking using LOVE2D", 6, love.graphics.getHeight() - 137)
+        love.graphics.print("inspired by One Weird Tip by Lemon Demon", 6, love.graphics.getHeight() - 107)
+        love.graphics.print("kinda ran out of time & motivation", 6, love.graphics.getHeight() - 77)
     end
 end
 
@@ -145,6 +165,11 @@ function love.update(dt)
 
     textEditor.linesOfCode = linesOfCode
 
+    projectManager.adLevel = adLevel
+    projectManager.focusPoints = focusPoints
+    projectManager.invasionLevel = invasionLevel
+    projectManager.stealthLevel = stealthLevel
+
     if windowManager.IsDesktopIconClicked(desktopIcons[1]) then
         if not findMyWindow(textEditor) then
             table.insert(windows, textEditor)
@@ -154,7 +179,6 @@ function love.update(dt)
     -- the adChance equation & example is here https://www.desmos.com/calculator/mvjc8mzhqz
     if math.random() <= adChance * (adLevel / (adLevel * adChance + 2)) then
         table.insert(windowCreationQueue, windowManager.CreateNewAd(math.random(0, 500), math.random(0, 400), ads[math.random(1, #ads)]))
-        print(adChance * (adLevel / (adLevel * adChance + 2)))
     end
 
     if windowToDrag and windowToDrag ~= windows[#windows] then
@@ -199,6 +223,22 @@ function love.update(dt)
         end
     end
 
+    windowManager.UpdateButtonStates(projectManager)
+
+    if focusPoints > 0 then
+        if projectManager.buttonStates.adUpgrade == "pressed" then
+            upgradeAdLevel = true
+        end
+
+        if projectManager.buttonStates.stealthUpgrade == "pressed" then
+            upgradeStealthLevel = true
+        end
+
+        if projectManager.buttonStates.invasionUpgrade == "pressed" then
+            upgradeInvasionLevel = true
+        end
+    end
+
     local mouseInTextEditorArea = utils.IsMouseInArea(textEditor.x, textEditor.y, textEditor.width, textEditor.height)
 
     if mouseInTextEditorArea then
@@ -231,6 +271,7 @@ function love.update(dt)
                     g = 0.1,
                     b = 0.1
                 }
+                createProjectManager = true
             else
                 textEditor.manageProjectTextColor = {
                     r = 0.9,
@@ -256,11 +297,14 @@ function love.update(dt)
 
     if #windowCreationQueue > 0 then
         for index, window in ipairs(windowCreationQueue) do
-            if not canCreateWindow then break end
+            if not canCreateWindow or math.random() > 1 / (0.25 * stealthLevel + 1) then break end
+
+            print(index, window)
 
             love.audio.play(randomAudio(newWindowAudios))
             table.insert(windows, window)
             table.remove(windowCreationQueue, index)
+            money = money + ((math.random(2, 12) / 100) * (invasionLevel + 1))
         end
     end
 
@@ -340,11 +384,6 @@ function love.keypressed(key, scancode, isrepeat)
         table.insert(windows, adWindow)
     end
 
-    if key == "x" then
-        windows = {}
-    end
-
-
     if key == "p" then
         print(#windows)
     end
@@ -354,5 +393,28 @@ function love.mousereleased(x, y, button)
     if windowToClose and button == 1 then
         table.remove(windows, windowToCloseIndex)
         windowToClose = nil
+    end
+
+    if createProjectManager and button == 1 and not findMyWindow(projectManager) then
+        createProjectManager = false
+        table.insert(windows, projectManager)
+    end
+
+    if upgradeAdLevel and button == 1 then
+        adLevel = adLevel + 1
+        focusPoints = focusPoints - 1
+        upgradeAdLevel = false
+    end
+
+    if upgradeStealthLevel and button == 1 then
+        stealthLevel = stealthLevel + 1
+        focusPoints = focusPoints - 1
+        upgradeStealthLevel = false
+    end
+
+    if upgradeInvasionLevel and button == 1 then
+        invasionLevel = invasionLevel + 1
+        focusPoints = focusPoints - 1
+        upgradeInvasionLevel = false
     end
 end
