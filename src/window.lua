@@ -10,10 +10,51 @@ local closeButton = {
     }
 }
 
+local desktopIconFont = love.graphics.newFont("assets/fonts/pixeloid.sans-bold.ttf")
+
 local windowBorderHeight = 20
 local windowMargin = 2
 
 local codeFont = love.graphics.newFont("assets/fonts/JetBrainsMono-Regular.ttf")
+
+function window.CreateNewDesktopIcon(asset, name, x, y)
+    return {
+        x = x,
+        y = y,
+        name = name,
+        icon = asset
+    }
+end
+
+function window.DrawDesktopIcon(desktopIcon)
+    -- love.graphics.setColor(0, 0, 0, 1)
+    -- love.graphics.rectangle("fill", desktopIcon.x, desktopIcon.y, 64, 64)
+    -- love.graphics.setColor(0.8, 0.8, 0.8, 1)
+    -- love.graphics.rectangle("line", desktopIcon.x, desktopIcon.y, 64, 64)
+    love.graphics.draw(desktopIcon.icon, desktopIcon.x, desktopIcon.y)
+
+    local textProperties = {
+        width = desktopIconFont:getWidth(desktopIcon.name),
+        height = desktopIconFont:getHeight()
+    }
+
+    love.graphics.setFont(desktopIconFont)
+    love.graphics.print(desktopIcon.name, desktopIcon.x + 32, desktopIcon.y + 70, 0, 1, 1, textProperties.width / 2, 0)
+end
+
+function window.IsDesktopIconClicked(desktopIcon)
+    local mousePosition = {
+        x = love.mouse.getX(),
+        y = love.mouse.getY()
+    }
+
+    return (
+        mousePosition.x > desktopIcon.x and
+        mousePosition.x < desktopIcon.x + 64 and
+        mousePosition.y > desktopIcon.y and
+        mousePosition.y < desktopIcon.y + 64
+    ) and love.mouse.isDown({1})
+end
 
 function window.CreateNewTextEditor()
     return {
@@ -28,26 +69,36 @@ function window.CreateNewTextEditor()
             g = 0.1,
             b = 0.1
         },
+        manageProjectTextColor = {
+            r = 0.1,
+            g = 0.1,
+            b = 0.1
+        },
         closeButtonState = closeButton.quads.normal,
         text = {
             ""
         },
         focused = false,
         linesOfCode = 0,
-        custom = function (x, y, text, focused, linesOfCode)
+        custom = function (x, y, text, focused, linesOfCode, manageProjectTextColor)
             local yOffseted = y + windowBorderHeight
 
             love.graphics.setFont(codeFont)
             love.graphics.setColor(0, 0.8, 0, 1)
             love.graphics.rectangle("fill", x, yOffseted, 512, 18)
-            love.graphics.setColor(0.1, 0.1, 0.1, 1)
-            love.graphics.print("LINE " .. tostring(linesOfCode) .. " | FILE | EDIT | SELECT | HELP |", x, yOffseted + 2)
+            love.graphics.rectangle("fill", x, yOffseted + 362 - 18, 512, 18)
+            love.graphics.setColor(manageProjectTextColor.r, manageProjectTextColor.g, manageProjectTextColor.b, 1)
+            love.graphics.print("MANAGE PROJECT", x + 4, yOffseted + 2)
+            
             love.graphics.setColor(0, 0.8, 0, 1)
+
+            local column = 0
             for index, string in ipairs(text) do
                 local endString = ""
-
+        
                 if index == #text and focused then
                     endString = "<"
+                    column = #string
                 else
                     endString = ""
                 end
@@ -59,6 +110,9 @@ function window.CreateNewTextEditor()
                 love.graphics.setColor(0.95, 0.95, 0.95, 1)
                 love.graphics.print(endString, x + lineLength + 4, yOffseted + (16 * index) + 4)
             end
+
+            love.graphics.setColor(0.1, 0.1, 0.1, 1)
+            love.graphics.print("LINE " .. tostring(linesOfCode) .. " | COLUMN " .. tostring(column), x + 4, yOffseted + 362 - 18 + 2)
         end
     }
 end
@@ -134,7 +188,7 @@ function window.DrawWindow(window)
 
     if window.custom then
         if window.title == "Fancy Pants Editor - moneyHacks.proj" then
-            window.custom(window.x, window.y, window.text, window.focused, window.linesOfCode)
+            window.custom(window.x, window.y, window.text, window.focused, window.linesOfCode, window.manageProjectTextColor)
         end
     end
 

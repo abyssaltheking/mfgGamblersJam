@@ -16,10 +16,10 @@ Adfestation is an incremental game where you infect the world with your stupidly
             - audio settings
             - "made by abyssaltheking"
             - "inspired by One Weird Tip by Lemon Demon"
-    - gameplay apps in between as icons (prolly 32*32)
     - the real time & maybe date on the right side
     - 3 notifications can appear above time
 - gameplay
+    - desktop icons for windows
     - text editor window <-
     - console window for distribution
     - analytics window
